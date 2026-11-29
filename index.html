@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insta X Onyx Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Pura page copy hone se lock */
+        * {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #050505;
+            color: #ffffff;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.15), transparent 60%);
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        .glass-panel {
+            background: rgba(15, 15, 15, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .header-bar {
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 2px solid #eab308;
+        }
+
+        .btn-generate {
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            box-shadow: 0 8px 25px -5px rgba(59, 130, 246, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px -5px rgba(59, 130, 246, 0.7);
+        }
+
+        .key-box {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px dashed rgba(59, 130, 246, 0.4);
+        }
+
+        #toast {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+        #toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .loader {
+            border: 3px solid rgba(255,255,255,0.1);
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        #sideMenu {
+            transition: transform 0.3s ease-in-out;
+            transform: translateX(-100%);
+        }
+        #sideMenu.open {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <canvas id="particleCanvas"></canvas>
+
+    <div class="content-wrapper">
+        <div id="menuOverlay" class="fixed inset-0 bg-black/70 z-40 hidden backdrop-blur-sm" onclick="toggleMenu()"></div>
+
+        <div id="sideMenu" class="fixed top-0 left-0 h-full w-[280px] bg-[#0a0a0a] border-r border-blue-500/20 z-50 p-6 flex flex-col shadow-2xl overflow-y-auto">
+            <div class="flex items-center justify-between mb-6 border-b border-gray-800 pb-3">
+                <h2 class="text-xl font-extrabold text-white">Menu</h2>
+                <button onclick="toggleMenu()" class="text-gray-400 hover:text-white">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            
+            <div class="space-y-6">
+                <div>
+                    <h3 class="text-blue-500 font-bold mb-2 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        How to Use
+                    </h3>
+                    <p class="text-sm text-gray-400 leading-relaxed">
+                        1. Click on "Generate Key".<br>
+                        2. Copy the generated key using the button.<br>
+                        3. Open the <b class="text-white">Insta X Onyx Pro</b> App.<br>
+                        4. Paste the key in the login screen.<br>
+                        5. Press Login to start the app.
+                    </p>
+                </div>
+
+                <div>
+                    <h3 class="text-blue-500 font-bold mb-2 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                        Privacy Policy
+                    </h3>
+                    <p class="text-sm text-gray-400 leading-relaxed">
+                        Insta X Onyx Pro values your privacy. This tool does not collect any personal data, IP addresses, or track your usage. Generated keys are stored securely solely for verification.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <header class="header-bar fixed top-0 left-0 w-full z-30 px-4 py-4 flex items-center justify-between shadow-lg">
+            <button onclick="toggleMenu()" class="p-2 rounded-xl border border-gray-500/20 active:scale-95 transition-transform text-gray-400 hover:text-white">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+
+            <div class="flex flex-col items-center justify-center">
+                <h1 class="text-[17px] font-extrabold tracking-wide text-white">Insta X Onyx Pro</h1>
+                <p class="text-[10px] text-blue-500 font-bold tracking-widest uppercase mt-0.5">Get Key From Here</p>
+            </div>
+
+            <div class="w-10"></div>
+        </header>
+
+        <main class="w-full max-w-[400px] px-5 pt-28 pb-10 flex-grow flex flex-col justify-center">
+            
+            <div class="glass-panel w-full p-6 rounded-[32px] relative overflow-hidden">
+                
+                <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[60%] h-[2px] bg-gradient-to-r from-transparent via-blue-500 to-transparent opacity-80"></div>
+
+                <div class="text-center mb-4 mt-2 flex justify-center">
+                    <div class="w-24 h-24 rounded-full bg-black/50 border border-blue-500/30 flex items-center justify-center overflow-hidden shadow-[0_0_30px_rgba(59,130,246,0.3)] relative z-10">
+                        <img src="logo.png" alt="Logo" class="w-full h-full object-cover" 
+                             onerror="this.style.display='none'; this.parentElement.innerHTML='<svg class=\'w-12 h-12 text-blue-500\' fill=\'none\' stroke=\'currentColor\' viewBox=\'0 0 24 24\'><path stroke-linecap=\'round\' stroke-linejoin=\'round\' stroke-width=\'2\' d=\'M13 10V3L4 14h7v7l9-11h-7z\'></path></svg>';">
+                    </div>
+                </div>
+
+                <div class="text-center mb-6 relative z-10">
+                    <h2 class="text-2xl font-extrabold text-white tracking-wide opacity-100">Get Key</h2>
+                    <p class="text-sm font-medium text-gray-400 mt-1 opacity-90">Generate your premium license</p>
+                </div>
+                
+                <div id="keyBox" class="key-box rounded-2xl p-5 mb-6 text-center hidden transition-all duration-500 transform scale-95 opacity-0 relative z-10">
+                    <p class="text-[11px] text-blue-400 font-bold mb-2 uppercase tracking-wide">Your Key</p>
+                    <div class="text-[22px] font-mono font-bold text-white tracking-[2px]" id="keyText">ONYX-XXXXXX</div>
+                </div>
+                
+                <div id="processBox" class="hidden mb-6 flex flex-col items-center justify-center py-4 relative z-10">
+                    <div class="loader mb-3"></div>
+                    <p class="text-sm text-blue-400 font-medium animate-pulse" id="processText">Connecting to secure server...</p>
+                </div>
+
+                <div class="space-y-3 relative z-10">
+                    <button onclick="generateKey()" id="btnGen" class="btn-generate w-full text-white font-bold py-4 px-6 rounded-2xl flex items-center justify-center gap-2 text-[15px]">
+                        <svg id="iconGen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
+                        <span id="btnText">Generate Key</span>
+                    </button>
+
+                    <button onclick="copyKey()" id="btnCopy" class="w-full bg-[#1a1a1a] hover:bg-[#252525] border border-gray-800 text-white font-bold py-4 px-6 rounded-2xl transition-all duration-300 hidden flex items-center justify-center gap-2 text-[14px]">
+                        <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        Copy Key
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="toast" class="fixed bottom-10 bg-gray-800 text-white px-6 py-3 rounded-xl shadow-2xl flex items-center gap-2 border border-blue-500/30 z-50">
+        <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        <span class="text-sm font-semibold">Key Copied!</span>
+    </div>
+
+    <script>
+        // Right click aur copy shortcut band karne ke liye
+        document.addEventListener('contextmenu', event => event.preventDefault());
+        document.addEventListener('copy', event => event.preventDefault());
+        document.addEventListener('cut', event => event.preventDefault());
+
+        // --- Particle System ---
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particlesArray = [];
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', function() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initParticles();
+        });
+
+        class Particle {
+            constructor(x, y, directionX, directionY, size, color) {
+                this.x = x;
+                this.y = y;
+                this.directionX = directionX;
+                this.directionY = directionY;
+                this.size = size;
+                this.color = color;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+            update() {
+                if (this.x > canvas.width || this.x < 0) this.directionX = -this.directionX;
+                if (this.y > canvas.height || this.y < 0) this.directionY = -this.directionY;
+                this.x += this.directionX;
+                this.y += this.directionY;
+                this.draw();
+            }
+        }
+
+        function initParticles() {
+            particlesArray = [];
+            let numberOfParticles = (canvas.height * canvas.width) / 8000; 
+            if (numberOfParticles > 120) numberOfParticles = 120;
+            
+            for (let i = 0; i < numberOfParticles; i++) {
+                let size = (Math.random() * 2) + 1;
+                let x = (Math.random() * ((innerWidth - size * 2) - (size * 2)) + size * 2);
+                let y = (Math.random() * ((innerHeight - size * 2) - (size * 2)) + size * 2);
+                let directionX = (Math.random() * 0.8) - 0.4; 
+                let directionY = (Math.random() * 0.8) - 0.4;
+                let color = 'rgba(255, 255, 255, 0.5)'; 
+                particlesArray.push(new Particle(x, y, directionX, directionY, size, color));
+            }
+        }
+
+        function animateParticles() {
+            requestAnimationFrame(animateParticles);
+            ctx.clearRect(0, 0, innerWidth, innerHeight);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+            }
+        }
+
+        initParticles();
+        animateParticles();
+
+        function toggleMenu() {
+            const menu = document.getElementById('sideMenu');
+            const overlay = document.getElementById('menuOverlay');
+            menu.classList.toggle('open');
+            overlay.classList.toggle('hidden');
+        }
+
+        const FIREBASE_URL = "https://onyxkeys-5e03f-default-rtdb.firebaseio.com/keys";
+        let currentKey = "";
+
+        async function generateKey() {
+            const btnGen = document.getElementById('btnGen');
+            const processBox = document.getElementById('processBox');
+            const processText = document.getElementById('processText');
+            const keyBox = document.getElementById('keyBox');
+            const btnCopy = document.getElementById('btnCopy');
+            
+            btnGen.classList.add('hidden');
+            processBox.classList.remove('hidden');
+            
+            processText.innerText = "Connecting to secure server...";
+            await new Promise(r => setTimeout(r, 1200));
+            
+            processText.innerText = "Generating unique algorithm...";
+            const randomStr = Math.random().toString(36).substring(2, 8).toUpperCase();
+            currentKey = "ONYX-" + randomStr;
+            await new Promise(r => setTimeout(r, 1500));
+            
+            processText.innerText = "Saving to database...";
+            try {
+                const res = await fetch(FIREBASE_URL + "/" + currentKey + ".json", {
+                    method: 'PUT',
+                    body: JSON.stringify(true)
+                });
+                
+                if(res.ok) {
+                    await new Promise(r => setTimeout(r, 1000)); 
+                    
+                    processBox.classList.add('hidden');
+                    document.getElementById('keyText').innerText = currentKey;
+                    
+                    keyBox.classList.remove('hidden');
+                    keyBox.classList.remove('opacity-0', 'scale-95'); 
+                    
+                    btnCopy.classList.remove('hidden');
+                } else {
+                    alert("Database Error!");
+                    resetButton();
+                }
+            } catch(e) {
+                alert("Network Error!");
+                resetButton();
+            }
+
+            function resetButton() {
+                processBox.classList.add('hidden');
+                btnGen.classList.remove('hidden');
+            }
+        }
+
+        // Copy function me error nahi aayega kyunki humne event listener block nahi kiya button ke liye
+        function copyKey() {
+            if(!currentKey) return;
+            
+            if (!navigator.clipboard) {
+                const textArea = document.createElement("textarea");
+                textArea.value = currentKey;
+                document.body.appendChild(textArea);
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    showCopySuccess();
+                } catch (err) {
+                    alert("Failed to copy");
+                }
+                document.body.removeChild(textArea);
+                return;
+            }
+
+            navigator.clipboard.writeText(currentKey).then(() => {
+                showCopySuccess();
+            });
+        }
+
+        function showCopySuccess() {
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            
+            const btnCopy = document.getElementById('btnCopy');
+            const originalHTML = btnCopy.innerHTML;
+            btnCopy.innerHTML = `<svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> <span class="text-green-500">Copied!</span>`;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+                btnCopy.innerHTML = originalHTML;
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
